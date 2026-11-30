@@ -9,7 +9,7 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
-require_once _DIR_ . '/../config/db.php';
+require_once __DIR__ . '/../config/db.php';
 
 $errors = [];
 $email = '';
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require_once _DIR_ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <main class="container auth-container">
@@ -93,4 +93,4 @@ require_once _DIR_ . '/../includes/header.php';
     </p>
 </main>
 
-<?php require_once _DIR_ . '/../includes/footer.php'; ?>
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>
