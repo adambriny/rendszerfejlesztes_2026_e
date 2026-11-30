@@ -39,14 +39,12 @@ $conditionLabels = [
 ];
 
 $listing = null;
-$images = [];
-$error = '';
+$images = [];$error = '';
 
-if ($listingId <= 0) {
-    $error = 'Érvénytelen hirdetésazonosító.';
+if ($listingId <= 0) {$error = 'Érvénytelen hirdetésazonosító.';
 } else {
     try {
-        $stmt = $pdo->prepare(
+        $stmt =$pdo->prepare(
             "SELECT
                 l.id,
                 l.user_id,
@@ -68,29 +66,25 @@ if ($listingId <= 0) {
              WHERE l.id = :id
              LIMIT 1"
         );
-        $stmt->execute([':id' => $listingId]);
-        $listing = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->execute([':id' =>$listingId]);
+        $listing =$stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$listing) {
-            $error = 'A keresett hirdetés nem található.';
-        } elseif ($listing['seller_status'] === 'banned' && !$isAdmin) {
-            $error = 'Ez a hirdetés jelenleg nem elérhető.';
+        if (!$listing) {$error = 'A keresett hirdetés nem található.';
+        } elseif ($listing['seller_status'] === 'banned' && !$isAdmin) {$error = 'Ez a hirdetés jelenleg nem elérhető.';
             $listing = null;
-        } elseif ($listing['status'] === 'inactive' && (int)$listing['user_id'] !== $currentUserId && !$isAdmin) {
-            $error = 'Ez a hirdetés jelenleg inaktív.';
+        } elseif ($listing['status'] === 'inactive' && (int)$listing['user_id'] !==$currentUserId && !$isAdmin) {$error = 'Ez a hirdetés jelenleg inaktív.';
             $listing = null;
         } else {
-            $imgStmt = $pdo->prepare(
+            $imgStmt =$pdo->prepare(
                 'SELECT id, image_path
                  FROM listing_images
                  WHERE listing_id = :listing_id
                  ORDER BY sort_order ASC, id ASC'
             );
-            $imgStmt->execute([':listing_id' => $listingId]);
-            $images = $imgStmt->fetchAll(PDO::FETCH_ASSOC);
+            $imgStmt->execute([':listing_id' =>$listingId]);
+            $images =$imgStmt->fetchAll(PDO::FETCH_ASSOC);
         }
-    } catch (PDOException $e) {
-        $error = 'Adatbázis hiba történt a hirdetés betöltésekor.';
+    } catch (PDOException $e) {$error = 'Adatbázis hiba történt a hirdetés betöltésekor.';
     }
 }
 ?>
@@ -98,6 +92,20 @@ if ($listingId <= 0) {
 <div style="margin-bottom: 16px;">
     <a href="index.php" class="btn-secondary btn-sm">&larr; Vissza a hirdetésekhez</a>
 </div>
+
+<?php if (!empty($_SESSION['flash_success'])): ?>
+    <div class="alert alert-success">
+        <?= htmlspecialchars($_SESSION['flash_success'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+    <?php unset($_SESSION['flash_success']); ?>
+<?php endif; ?>
+
+<?php if (!empty($_SESSION['flash_error'])): ?>
+    <div class="alert alert-error">
+        <?= htmlspecialchars($_SESSION['flash_error'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+    <?php unset($_SESSION['flash_error']); ?>
+<?php endif; ?>
 
 <?php if ($error !== ''): ?>
     <div class="alert alert-error">
@@ -118,7 +126,7 @@ if ($listingId <= 0) {
                     </div>
                     <?php if (count($images) > 1): ?>
                         <div class="thumb-row">
-                            <?php foreach ($images as $idx => $img): ?>
+                            <?php foreach ($images as $idx =>$img): ?>
                                 <img
                                     src="<?= htmlspecialchars($img['image_path'], ENT_QUOTES, 'UTF-8') ?>"
                                     alt="Kép <?= $idx + 1 ?>"
@@ -166,8 +174,10 @@ if ($listingId <= 0) {
                 </div>
 
                 <div class="detail-actions">
-                    <?php if ((int)$listing['user_id'] === $currentUserId): ?>
-                        <a href="edit_listing.php?id=<?= (int)$listing['id'] ?>" class="btn-primary">Hirdetés szerkesztése</a>
+                    <?php if ((int)$listing['user_id'] ===$currentUserId): ?>
+                        <?php if ($listing['status'] !== 'sold'): ?>
+                            <a href="edit_listing.php?id=<?= (int)$listing['id'] ?>&from=listing" class="btn-primary">Hirdetés szerkesztése</a>
+                        <?php endif; ?>
                         <a href="profile.php" class="btn-secondary">Kezelés a profilban</a>
                     <?php elseif ($listing['status'] === 'sold'): ?>
                         <div class="alert alert-error" style="margin-bottom: 0;">Ez a termék már elkelt.</div>
