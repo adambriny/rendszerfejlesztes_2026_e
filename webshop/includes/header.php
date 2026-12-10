@@ -20,7 +20,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <a href="create_listing.php">Hirdetés feladása</a>
                     <a href="profile.php">Profilom</a>
-                    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                    <?php if (($_SESSION['user_role'] ?? '') === 'admin'): ?>
                         <a href="admin.php">Admin</a>
                     <?php endif; ?>
                     <span class="user-badge">Szia, <?= htmlspecialchars($_SESSION['user_name'], ENT_QUOTES, 'UTF-8') ?>!</span>
